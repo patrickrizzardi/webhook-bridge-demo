@@ -1,0 +1,7 @@
+{
+  "serverCommand": ["bun", "server/demo.ts"],
+  "portVariable": "PORT",
+  "serverEnvironment": {},
+  "readyPath": "/health",
+  "startPath": "/admin"
+}

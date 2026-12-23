@@ -14,7 +14,16 @@
     "fonts"
   ],
   "language": "en",
-  "words": ["kysely", "placeid", "rhysd", "Rizzardi", "tsgolint", "whsec"],
+  "words": [
+    "antithesishq",
+    "bombadil",
+    "kysely",
+    "placeid",
+    "rhysd",
+    "Rizzardi",
+    "tsgolint",
+    "whsec"
+  ],
   "flagWords": [],
   "ignorePaths": ["*.spec.ts", "*.test.ts", "*.test.ts.snap", "cspell.json"],
   "useGitignore": true,
