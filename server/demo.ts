@@ -10,6 +10,7 @@ import {
   DEMO_OUTAGE_EVENT_ID,
   DEMO_OUTAGE_FAILURES,
   DEMO_POLICY,
+  DEMO_REPLAY_PAUSE_MS,
   DEMO_SQUARE_SIGNATURE_KEY,
   DEMO_STRIPE_WEBHOOK_SECRET,
   createSimulatedSheetsSink,
@@ -64,7 +65,11 @@ bridge.worker.start();
 console.log(
   `Demo bridge listening on ${baseUrl}\nReplaying bundled fixtures (signed locally, no keys):\n`,
 );
-for (const step of await replayFixtures({ baseUrl, squareKey: squareSettings })) {
+for (const step of await replayFixtures({
+  baseUrl,
+  squareKey: squareSettings,
+  pauseBeforeStepMs: DEMO_REPLAY_PAUSE_MS,
+})) {
   console.log(`  ${step.status}  ${step.caption}  ${step.answer}`);
 }
 

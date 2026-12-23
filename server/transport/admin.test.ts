@@ -34,6 +34,7 @@ test('Medium: the bundled demo fixtures end up processed on the admin page, the 
     const steps = await replayFixtures({
       baseUrl: `http://127.0.0.1:${server.port}`,
       squareKey: TEST_SQUARE_KEY,
+      pauseBeforeStepMs: 0,
     });
     expect(steps.map((step) => step.status)).toEqual([200, 200, 200, 200, 401]);
 

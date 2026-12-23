@@ -15,6 +15,7 @@ export interface ReplayStep {
 export interface ReplayTarget {
   readonly baseUrl: string;
   readonly squareKey: SquareSigningKey;
+  readonly pauseBeforeStepMs: number;
 }
 
 const readFixture = async (relativePath: string): Promise<string> =>
@@ -26,6 +27,7 @@ const post = async (
   path: string,
   request: SignedRequest,
 ): Promise<ReplayStep> => {
+  await Bun.sleep(target.pauseBeforeStepMs);
   const response = await fetch(`${target.baseUrl}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...request.headers },

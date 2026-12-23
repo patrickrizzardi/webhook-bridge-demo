@@ -14,3 +14,4 @@ export const DEMO_POLICY: DeliveryPolicy = {
 
 export const DEMO_OUTAGE_EVENT_ID = 'evt_demo_stripe_2';
 export const DEMO_OUTAGE_FAILURES = 2;
+export const DEMO_REPLAY_PAUSE_MS = 1200;
