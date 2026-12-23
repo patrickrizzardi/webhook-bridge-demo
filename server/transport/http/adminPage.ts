@@ -9,7 +9,14 @@ const PAGE_STYLE = `
   body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 70rem; padding: 0 1rem; color: #1f2933; }
   h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
   p.hint { color: #52606d; margin-top: 0; }
-  table { border-collapse: collapse; width: 100%; }
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 40rem; table-layout: fixed; }
+  th:nth-child(1) { width: 7rem; }
+  th:nth-child(2) { width: 4.5rem; }
+  th:nth-child(3) { width: 15rem; }
+  th:nth-child(4) { width: 5.5rem; }
+  th:nth-child(6) { width: 5rem; }
+  td { overflow-wrap: anywhere; }
   th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid #e4e7eb; vertical-align: top; }
   th { background: #f5f7fa; font-weight: 600; }
   .badge { display: inline-block; padding: 0 0.55rem; border-radius: 999px; font-weight: 600; font-size: 12px; }
@@ -78,26 +85,28 @@ export const renderAdminPage = (
         <p class="hint">
           Latest events, newest first. This page refreshes every ${REFRESH_SECONDS} seconds.
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Received</th>
-              <th>Provider</th>
-              <th>Event</th>
-              <th>Status</th>
-              <th>Deliveries</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            ${
-              events.length === 0
-                ? html`<tr>
-                    <td colspan="6">No events yet.</td>
-                  </tr>`
-                : events.map(async (event) => renderRow(event, nowMs))
-            }
-          </tbody>
-        </table>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Received</th>
+                <th>Provider</th>
+                <th>Event</th>
+                <th>Status</th>
+                <th>Deliveries</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                events.length === 0
+                  ? html`<tr>
+                      <td colspan="6">No events yet.</td>
+                    </tr>`
+                  : events.map(async (event) => renderRow(event, nowMs))
+              }
+            </tbody>
+          </table>
+        </div>
       </body>
     </html>`;
