@@ -1,0 +1,12 @@
+[
+  {
+    "id": "admin",
+    "title": "Admin events page",
+    "routes": ["/admin"],
+    "paths": [
+      "server/transport/http/adminPage.ts",
+      "server/transport/http/adminRoutes.ts",
+      "server/transport/admin.test.ts"
+    ]
+  }
+]
