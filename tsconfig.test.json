@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["bun"],
+    "paths": { "@shared/*": ["./shared/*"] }
+  },
+  "files": [],
+  "include": ["./client/**/*.test.ts", "./shared/**/*.test.ts"]
+}

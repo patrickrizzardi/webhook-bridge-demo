@@ -1,0 +1,34 @@
+{
+  "version": "0.2",
+  "dictionaries": [
+    "en_US",
+    "companies",
+    "typescript",
+    "softwareTerms",
+    "bash",
+    "css",
+    "html",
+    "node",
+    "npm",
+    "filetypes",
+    "fonts"
+  ],
+  "language": "en",
+  "words": [
+    "antithesishq",
+    "bombadil",
+    "kysely",
+    "placeid",
+    "rhysd",
+    "Rizzardi",
+    "tsgolint",
+    "whsec"
+  ],
+  "flagWords": [],
+  "ignorePaths": ["*.spec.ts", "*.test.ts", "*.test.ts.snap", "cspell.json"],
+  "useGitignore": true,
+  "allowCompoundWords": true,
+  "enabledFileTypes": {
+    "typescript": true
+  }
+}
