@@ -1,0 +1,19 @@
+{
+  "id": "evt_demo_stripe_2",
+  "object": "event",
+  "api_version": "2025-01-27",
+  "created": 1766484060,
+  "type": "checkout.session.completed",
+  "livemode": false,
+  "data": {
+    "object": {
+      "id": "cs_test_demo_2",
+      "object": "checkout.session",
+      "mode": "payment",
+      "payment_status": "paid",
+      "amount_total": 12900,
+      "currency": "usd",
+      "customer_details": { "name": "Grace Hopper" }
+    }
+  }
+}
