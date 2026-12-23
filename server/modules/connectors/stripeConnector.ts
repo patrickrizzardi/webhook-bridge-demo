@@ -45,6 +45,9 @@ export const createStripeConnector = (webhookSecret: string): Connector => ({
     try {
       await Stripe.webhooks.constructEventAsync(rawBody, signature, webhookSecret);
     } catch (thrown) {
+      if (!(thrown instanceof Stripe.errors.StripeSignatureVerificationError)) {
+        return fail({ status: 400, error: 'request body is not valid JSON' });
+      }
       return fail({
         status: 401,
         error: `invalid Stripe signature: ${describeError(thrown).split('\n')[0]}`,

@@ -135,4 +135,17 @@ describe('event types and payloads', () => {
     expect(response.status).toBe(400);
     expect(await listEvents(database)).toHaveLength(0);
   });
+
+  test('Medium: a correctly signed body that is not JSON is rejected with 400, not 401', async () => {
+    const { app, database } = await createTestBridge([createControlledSink('recorder', 0).sink]);
+
+    const response = await postWebhook(
+      app,
+      '/webhooks/stripe',
+      await signedStripe('{"not":"an event"'),
+    );
+
+    expect(response.status).toBe(400);
+    expect(await listEvents(database)).toHaveLength(0);
+  });
 });
