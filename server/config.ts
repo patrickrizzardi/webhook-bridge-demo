@@ -44,11 +44,6 @@ const environmentSchema = z.object({
 
 type Environment = z.infer<typeof environmentSchema>;
 
-const missingVariables = (
-  environment: Environment,
-  names: ReadonlyArray<keyof Environment>,
-): Array<string> => names.filter((name) => environment[name] === undefined);
-
 const SQUARE_VARIABLES = [
   'SQUARE_SIGNATURE_KEY',
   'SQUARE_NOTIFICATION_URL',
@@ -56,40 +51,48 @@ const SQUARE_VARIABLES = [
 ] as const;
 const SHEETS_VARIABLES = ['GOOGLE_SERVICE_ACCOUNT_JSON', 'GOOGLE_SHEET_ID'] as const;
 
-const buildSquare = (environment: Environment): Result<SquareConnectorSettings | null, string> => {
-  const {
-    SQUARE_SIGNATURE_KEY: signatureKey,
-    SQUARE_NOTIFICATION_URL: notificationUrl,
-    GOOGLE_PLACE_ID: googlePlaceId,
-  } = environment;
-  if (signatureKey !== undefined && notificationUrl !== undefined && googlePlaceId !== undefined) {
-    return succeed({ signatureKey, notificationUrl, googlePlaceId });
+const isComplete = <Name extends string>(
+  values: Partial<Record<Name, string>>,
+  names: ReadonlyArray<Name>,
+): values is Record<Name, string> => names.every((name) => values[name] !== undefined);
+
+const optionalGroup = <Name extends string, Built>(
+  label: string,
+  names: ReadonlyArray<Name>,
+  values: Partial<Record<Name, string>>,
+  build: (completeValues: Record<Name, string>) => Result<Built, string>,
+): Result<Built | null, string> => {
+  if (isComplete(values, names)) {
+    return build(values);
   }
-  const missing = missingVariables(environment, SQUARE_VARIABLES);
-  return missing.length === SQUARE_VARIABLES.length
+  const missing = names.filter((name) => values[name] === undefined);
+  return missing.length === names.length
     ? succeed(null)
-    : fail(`the Square connector is partly configured, also set: ${missing.join(', ')}`);
+    : fail(`${label} is partly configured, also set: ${missing.join(', ')}`);
 };
 
-const buildSheets = (environment: Environment): Result<AppConfig['sheets'], string> => {
-  const { GOOGLE_SERVICE_ACCOUNT_JSON: serviceAccountJson, GOOGLE_SHEET_ID: sheetId } = environment;
-  if (serviceAccountJson === undefined || sheetId === undefined) {
-    const missing = missingVariables(environment, SHEETS_VARIABLES);
-    return missing.length === SHEETS_VARIABLES.length
-      ? succeed(null)
-      : fail(`Google Sheets is partly configured, also set: ${missing.join(', ')}`);
-  }
-  try {
-    return succeed({
-      serviceAccount: serviceAccountSchema.parse(JSON.parse(serviceAccountJson)),
-      sheetId,
-    });
-  } catch (thrown) {
-    return fail(
-      `GOOGLE_SERVICE_ACCOUNT_JSON must be a service account key file (client_email, private_key, token_uri): ${describeError(thrown)}`,
-    );
-  }
-};
+const buildSquare = (environment: Environment): Result<SquareConnectorSettings | null, string> =>
+  optionalGroup('the Square connector', SQUARE_VARIABLES, environment, (values) =>
+    succeed({
+      signatureKey: values.SQUARE_SIGNATURE_KEY,
+      notificationUrl: values.SQUARE_NOTIFICATION_URL,
+      googlePlaceId: values.GOOGLE_PLACE_ID,
+    }),
+  );
+
+const buildSheets = (environment: Environment): Result<AppConfig['sheets'], string> =>
+  optionalGroup('Google Sheets', SHEETS_VARIABLES, environment, (values) => {
+    try {
+      return succeed({
+        serviceAccount: serviceAccountSchema.parse(JSON.parse(values.GOOGLE_SERVICE_ACCOUNT_JSON)),
+        sheetId: values.GOOGLE_SHEET_ID,
+      });
+    } catch (thrown) {
+      return fail(
+        `GOOGLE_SERVICE_ACCOUNT_JSON must be a service account key file (client_email, private_key, token_uri): ${describeError(thrown)}`,
+      );
+    }
+  });
 
 export const loadConfig = (
   rawEnvironment: Record<string, string | undefined>,
