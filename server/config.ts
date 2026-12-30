@@ -22,29 +22,22 @@ export interface AppConfig {
   readonly sheets: { readonly serviceAccount: ServiceAccount; readonly sheetId: string } | null;
 }
 
-const optionalText = z.preprocess(
-  (value) => (value === '' ? undefined : value),
-  z.string().min(1).optional(),
-);
+const emptyAsUnset = <Schema extends z.ZodType>(
+  schema: Schema,
+): z.ZodPipe<z.core.$ZodTransform, Schema> =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema);
+
+const optionalText = emptyAsUnset(z.string().min(1).optional());
 
 const environmentSchema = z.object({
-  PORT: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.coerce.number().int().min(1).max(MAX_PORT).default(DEFAULT_PORT),
-  ),
+  PORT: emptyAsUnset(z.coerce.number().int().min(1).max(MAX_PORT).default(DEFAULT_PORT)),
   HOST: z.string().min(1).default(DEFAULT_HOST),
   DATA_DIRECTORY: z.string().min(1).default(DEFAULT_DATA_DIRECTORY),
   STRIPE_WEBHOOK_SECRET: optionalText,
   SQUARE_SIGNATURE_KEY: optionalText,
-  SQUARE_NOTIFICATION_URL: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.url().optional(),
-  ),
+  SQUARE_NOTIFICATION_URL: emptyAsUnset(z.url().optional()),
   GOOGLE_PLACE_ID: optionalText,
-  SLACK_WEBHOOK_URL: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.url().optional(),
-  ),
+  SLACK_WEBHOOK_URL: emptyAsUnset(z.url().optional()),
   GOOGLE_SERVICE_ACCOUNT_JSON: optionalText,
   GOOGLE_SHEET_ID: optionalText,
 });
