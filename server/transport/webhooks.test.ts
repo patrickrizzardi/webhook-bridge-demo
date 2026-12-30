@@ -8,7 +8,7 @@ import {
   createTestBridge,
   postWebhook,
   signedSquare,
-  signedStripe,
+  postSignedStripe,
   squarePaymentBody,
   stripeCheckoutBody,
   TEST_SQUARE_KEY,
@@ -89,9 +89,9 @@ describe('idempotency', () => {
     const { app, worker, database } = await createTestBridge([recorder.sink]);
     const body = stripeCheckoutBody('evt_twice');
 
-    const first = await postWebhook(app, '/webhooks/stripe', await signedStripe(body));
+    const first = await postSignedStripe(app, body);
     await worker.idle();
-    const second = await postWebhook(app, '/webhooks/stripe', await signedStripe(body));
+    const second = await postSignedStripe(app, body);
     await worker.idle();
 
     expect(await first.json()).toEqual({ status: 'accepted' });
@@ -104,7 +104,7 @@ describe('idempotency', () => {
     const recorder = createControlledSink('recorder', 0);
     const { app, worker } = await createTestBridge([recorder.sink]);
 
-    await postWebhook(app, '/webhooks/stripe', await signedStripe(stripeCheckoutBody('shared_id')));
+    await postSignedStripe(app, stripeCheckoutBody('shared_id'));
     await postWebhook(app, '/webhooks/square', signedSquare(squarePaymentBody('shared_id')));
     await worker.idle();
 
@@ -118,7 +118,7 @@ describe('event types and payloads', () => {
     const { app, worker, database } = await createTestBridge([recorder.sink]);
     const body = JSON.stringify({ id: 'evt_other', type: 'invoice.paid', created: 1_766_484_000 });
 
-    const response = await postWebhook(app, '/webhooks/stripe', await signedStripe(body));
+    const response = await postSignedStripe(app, body);
     await worker.idle();
 
     expect(await response.json()).toEqual({ status: 'ignored' });
@@ -130,7 +130,7 @@ describe('event types and payloads', () => {
     const { app, database } = await createTestBridge([createControlledSink('recorder', 0).sink]);
     const body = JSON.stringify({ id: 'evt_bad', type: 'checkout.session.completed', created: 1 });
 
-    const response = await postWebhook(app, '/webhooks/stripe', await signedStripe(body));
+    const response = await postSignedStripe(app, body);
 
     expect(response.status).toBe(400);
     expect(await listEvents(database)).toHaveLength(0);
@@ -139,11 +139,7 @@ describe('event types and payloads', () => {
   test('Medium: a correctly signed body that is not JSON is rejected with 400, not 401', async () => {
     const { app, database } = await createTestBridge([createControlledSink('recorder', 0).sink]);
 
-    const response = await postWebhook(
-      app,
-      '/webhooks/stripe',
-      await signedStripe('{"not":"an event"'),
-    );
+    const response = await postSignedStripe(app, '{"not":"an event"');
 
     expect(response.status).toBe(400);
     expect(await listEvents(database)).toHaveLength(0);

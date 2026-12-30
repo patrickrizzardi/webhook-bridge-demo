@@ -10,8 +10,7 @@ import { listEvents } from '../modules/events/index.ts';
 import {
   createControlledSink,
   createTestBridge,
-  postWebhook,
-  signedStripe,
+  postSignedStripe,
   TEST_SQUARE_KEY,
 } from '../__testUtils__/harness.ts';
 
@@ -62,7 +61,7 @@ test('High: provider-controlled text is rendered as markup on the admin page', a
   const markup = '<img src=x onerror=alert(1)>';
   const body = JSON.stringify({ id: 'evt_markup', type: markup, created: 1_766_484_000 });
 
-  await postWebhook(bridge.app, '/webhooks/stripe', await signedStripe(body));
+  await postSignedStripe(bridge.app, body);
   const page = await (await bridge.app.request('/admin')).text();
 
   expect(page).toContain('evt_markup');
