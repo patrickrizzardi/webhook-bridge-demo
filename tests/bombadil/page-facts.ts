@@ -15,21 +15,26 @@ const isRendered = (element: Element, view: Window): boolean => {
   return element.getClientRects().length > 0 && style.visibility !== 'hidden';
 };
 
-export const pageIsBlank = extract((state) => {
+const renderedMatches = (
+  state: { document: Document; window: Window },
+  selector: string,
+): Array<Element> => {
   const { document: page, window: view } = state;
-  const text = page.body.innerText.trim();
-  const controls = [...page.querySelectorAll(CONTROL_SELECTOR)];
-  return text === '' && !controls.some((control) => isRendered(control, view));
-});
+  return [...page.querySelectorAll(selector)].filter((element) => isRendered(element, view));
+};
 
-export const loadingIndicatorShown = extract((state) => {
-  const { document: page, window: view } = state;
-  return [...page.querySelectorAll(LOADING_SELECTOR)].some(
+export const pageIsBlank = extract(
+  (state) =>
+    state.document.body.innerText.trim() === '' &&
+    renderedMatches(state, CONTROL_SELECTOR).length === 0,
+);
+
+export const loadingIndicatorShown = extract((state) =>
+  renderedMatches(state, LOADING_SELECTOR).some(
     (indicator) =>
-      isRendered(indicator, view) &&
-      (!indicator.matches('[role="status"]') || LOADING_TEXT.test(indicator.textContent)),
-  );
-});
+      !indicator.matches('[role="status"]') || LOADING_TEXT.test(indicator.textContent),
+  ),
+);
 
 export const pageOverflowsHorizontally = extract((state) => {
   const { documentElement, body } = state.document;
@@ -56,12 +61,11 @@ const hasAccessibleName = (element: Element): boolean => {
   return candidates.some((candidate) => (candidate ?? '').trim() !== '');
 };
 
-export const unnamedButtons = extract((state) => {
-  const { document: page, window: view } = state;
-  return [...page.querySelectorAll(BUTTON_SELECTOR)]
-    .filter((control) => isRendered(control, view) && !hasAccessibleName(control))
-    .map((control) => getFingerprint(control).structuralPath ?? control.tagName);
-});
+export const unnamedButtons = extract((state) =>
+  renderedMatches(state, BUTTON_SELECTOR)
+    .filter((control) => !hasAccessibleName(control))
+    .map((control) => getFingerprint(control).structuralPath ?? control.tagName),
+);
 
 const isExpectedFailure = (status: number, url: string): boolean =>
   EXPECTED_FAILED_REQUESTS.some(
