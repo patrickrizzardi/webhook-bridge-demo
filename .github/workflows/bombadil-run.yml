@@ -36,10 +36,7 @@ jobs:
           - { name: w390, width: 390, height: 844 }
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.4
-      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup-bun
       # The Chrome build is fixed by the playwright-core version, so the key carries no commit
       # hash: every run would otherwise save another 280 MB copy of the same files.
       - id: chrome-cache
