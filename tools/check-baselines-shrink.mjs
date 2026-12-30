@@ -1,5 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { git } from './lib/git.mjs';
+import { finish } from './lib/report.mjs';
+import { splitLines } from './lib/text.mjs';
 
 const SUPPRESSIONS_PATH = 'oxlint-suppressions.json';
 const MARKDOWN_BASELINE_PATH = 'markdown-baseline.txt';
@@ -21,12 +24,9 @@ const RULE_SWITCH_ON_PR_FILES = [
 const RULE_SWITCH_ON_PR_FOLDER = 'tools/oxlint/';
 const MAX_LISTED_FILES = 10;
 
-const git = (...gitArguments) =>
-  execFileSync('git', gitArguments, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-
 const tryGit = (...gitArguments) => {
   try {
-    return git(...gitArguments);
+    return git(gitArguments).trim();
   } catch {
     return null;
   }
@@ -69,8 +69,6 @@ const parseJson = (text, label, problems) => {
     return null;
   }
 };
-
-const splitLines = (text) => text.split(/\r?\n/).filter((line) => line !== '');
 
 const countsOf = (suppressions) =>
   Object.entries(suppressions).flatMap(([file, rules]) =>
@@ -273,5 +271,4 @@ checkMarkdownBaseline(
 );
 checkJscpdThreshold(readAtBase(mergeBase, JSCPD_PATH), readHead(JSCPD_PATH), problems);
 
-for (const problem of problems) console.error(problem);
-process.exit(problems.length === 0 ? 0 : 1);
+finish(problems);
