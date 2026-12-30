@@ -1,3 +1,4 @@
+import type { Always } from '@antithesishq/bombadil';
 import { always, eventually, now } from '@antithesishq/bombadil';
 import {
   failedHttpRequests,
@@ -10,17 +11,16 @@ import {
 const BLANK_PAGE_GRACE_SECONDS = 5;
 const LOADING_GRACE_SECONDS = 10;
 
-export const noBlankPage = always(
-  now(() => pageIsBlank.current).implies(
-    eventually(() => !pageIsBlank.current).within(BLANK_PAGE_GRACE_SECONDS, 'seconds'),
-  ),
-);
+const clearsWithin = (fact: { readonly current: boolean }, graceSeconds: number): Always =>
+  always(
+    now(() => fact.current).implies(
+      eventually(() => !fact.current).within(graceSeconds, 'seconds'),
+    ),
+  );
 
-export const loadingEventuallyEnds = always(
-  now(() => loadingIndicatorShown.current).implies(
-    eventually(() => !loadingIndicatorShown.current).within(LOADING_GRACE_SECONDS, 'seconds'),
-  ),
-);
+export const noBlankPage = clearsWithin(pageIsBlank, BLANK_PAGE_GRACE_SECONDS);
+
+export const loadingEventuallyEnds = clearsWithin(loadingIndicatorShown, LOADING_GRACE_SECONDS);
 
 export const noHorizontalOverflow = always(() => !pageOverflowsHorizontally.current);
 
