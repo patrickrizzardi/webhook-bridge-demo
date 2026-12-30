@@ -1,19 +1,10 @@
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { listTrackedAndNewFiles } from './lib/git.mjs';
 import { splitLines } from './lib/text.mjs';
 
 const ALLOWED_FOLDERS = ['docs/', 'research/', 'marketing/', '.github/', '.claude/rules/'];
 const ALLOWED_FILE_NAMES = ['README.md', 'CHANGELOG.md'];
 const BASELINE_PATH = 'markdown-baseline.txt';
-const GIT_LIST_ARGUMENTS = [
-  'ls-files',
-  '--cached',
-  '--others',
-  '--exclude-standard',
-  '-z',
-  '--',
-  '*.md',
-];
 
 const isAllowed = (file) =>
   ALLOWED_FOLDERS.some((folder) => file.startsWith(folder)) ||
@@ -21,11 +12,8 @@ const isAllowed = (file) =>
 
 const isInsideNodeModules = (file) => file.split('/').includes('node_modules');
 
-const listMarkdownFiles = () => {
-  const output = execFileSync('git', GIT_LIST_ARGUMENTS, { encoding: 'utf8' });
-  const files = output.split('\0').filter((file) => file !== '');
-  return files.filter((file) => existsSync(file) && !isInsideNodeModules(file));
-};
+const listMarkdownFiles = () =>
+  listTrackedAndNewFiles(['*.md']).filter((file) => !isInsideNodeModules(file));
 
 const readBaseline = () =>
   existsSync(BASELINE_PATH) ? splitLines(readFileSync(BASELINE_PATH, 'utf8')) : [];

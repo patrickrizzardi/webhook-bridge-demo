@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { git } from './lib/git.mjs';
 import { splitLines } from './lib/text.mjs';
 
 const SUPPRESSIONS_PATH = 'oxlint-suppressions.json';
@@ -22,12 +23,9 @@ const RULE_SWITCH_ON_PR_FILES = [
 const RULE_SWITCH_ON_PR_FOLDER = 'tools/oxlint/';
 const MAX_LISTED_FILES = 10;
 
-const git = (...gitArguments) =>
-  execFileSync('git', gitArguments, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-
 const tryGit = (...gitArguments) => {
   try {
-    return git(...gitArguments);
+    return git(gitArguments).trim();
   } catch {
     return null;
   }

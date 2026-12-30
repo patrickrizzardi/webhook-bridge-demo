@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { git as runGit } from "../tools/lib/git.mjs";
 import { splitLines } from "../tools/lib/text.mjs";
 
 const repoRoot = resolve(import.meta.dir, "..");
@@ -14,11 +15,7 @@ const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
 const TEST_FILE = /[._](test|spec)\.[cm]?[jt]sx?$/;
 
 function git(args: string[]): string {
-  const result = Bun.spawnSync(["git", ...args], { cwd: repoRoot });
-  if (result.exitCode !== 0) {
-    throw new Error(`git ${args.join(" ")} failed: ${result.stderr.toString().trim()}`);
-  }
-  return result.stdout.toString();
+  return runGit(args, { cwd: repoRoot });
 }
 
 function findBaseCommit(): { baseName: string; baseCommit: string } {
@@ -26,9 +23,10 @@ function findBaseCommit(): { baseName: string; baseCommit: string } {
     (name): name is string => Boolean(name),
   );
   for (const baseName of candidates) {
-    const probe = Bun.spawnSync(["git", "merge-base", baseName, "HEAD"], { cwd: repoRoot });
-    if (probe.exitCode === 0) {
-      return { baseName, baseCommit: probe.stdout.toString().trim() };
+    try {
+      return { baseName, baseCommit: git(["merge-base", baseName, "HEAD"]).trim() };
+    } catch {
+      continue;
     }
   }
   throw new Error(

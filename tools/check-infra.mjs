@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { listTrackedAndNewFiles } from './lib/git.mjs';
 
 const TOOL_DIRECTORY = '.cache/bin';
 const RELEASES = 'https://github.com';
@@ -47,14 +48,6 @@ const failWith = (message, exitCode) => {
   console.error(message);
   return process.exit(exitCode);
 };
-
-const listTrackedAndNewFiles = () =>
-  execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
-    encoding: 'utf8',
-    maxBuffer: 2 ** 28,
-  })
-    .split('\0')
-    .filter((file) => file !== '' && existsSync(file));
 
 const download = async (url, expectedSha256) => {
   const response = await fetch(url);
