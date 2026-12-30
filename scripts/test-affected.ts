@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { splitLines } from "../tools/lib/text.mjs";
 
 const repoRoot = resolve(import.meta.dir, "..");
 const RUN_EVERYTHING_FILES = [
@@ -20,10 +21,6 @@ function git(args: string[]): string {
   return result.stdout.toString();
 }
 
-function lines(text: string): string[] {
-  return text.split("\n").filter((line) => line.length > 0);
-}
-
 function findBaseCommit(): { baseName: string; baseCommit: string } {
   const candidates = [process.env.BASE_REF, "origin/main", "main"].filter(
     (name): name is string => Boolean(name),
@@ -40,7 +37,7 @@ function findBaseCommit(): { baseName: string; baseCommit: string } {
 }
 
 function listExistingFiles(): string[] {
-  return lines(git(["ls-files", "--cached", "--others", "--exclude-standard"])).filter((file) =>
+  return splitLines(git(["ls-files", "--cached", "--others", "--exclude-standard"])).filter((file) =>
     existsSync(join(repoRoot, file)),
   );
 }
@@ -107,11 +104,11 @@ function selectAndRun(): number {
   const { baseName, baseCommit } = findBaseCommit();
   const changedFiles = [
     ...new Set([
-      ...lines(git(["diff", "--name-only", "--no-renames", "--diff-filter=d", baseCommit])),
-      ...lines(git(["ls-files", "--others", "--exclude-standard"])),
+      ...splitLines(git(["diff", "--name-only", "--no-renames", "--diff-filter=d", baseCommit])),
+      ...splitLines(git(["ls-files", "--others", "--exclude-standard"])),
     ]),
   ].sort();
-  const deletedFiles = lines(git(["diff", "--name-only", "--no-renames", "--diff-filter=D", baseCommit]));
+  const deletedFiles = splitLines(git(["diff", "--name-only", "--no-renames", "--diff-filter=D", baseCommit]));
   console.log(
     `test:affected: base ${baseName} (${baseCommit.slice(0, 8)}), ${changedFiles.length} changed, ${deletedFiles.length} deleted`,
   );

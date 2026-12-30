@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { splitLines } from './lib/text.mjs';
 
 const ALLOWED_FOLDERS = ['docs/', 'research/', 'marketing/', '.github/', '.claude/rules/'];
 const ALLOWED_FILE_NAMES = ['README.md', 'CHANGELOG.md'];
@@ -25,8 +26,6 @@ const listMarkdownFiles = () => {
   const files = output.split('\0').filter((file) => file !== '');
   return files.filter((file) => existsSync(file) && !isInsideNodeModules(file));
 };
-
-const splitLines = (text) => text.split(/\r?\n/).filter((line) => line !== '');
 
 const readBaseline = () =>
   existsSync(BASELINE_PATH) ? splitLines(readFileSync(BASELINE_PATH, 'utf8')) : [];

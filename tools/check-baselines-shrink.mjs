@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { splitLines } from './lib/text.mjs';
 
 const SUPPRESSIONS_PATH = 'oxlint-suppressions.json';
 const MARKDOWN_BASELINE_PATH = 'markdown-baseline.txt';
@@ -69,8 +70,6 @@ const parseJson = (text, label, problems) => {
     return null;
   }
 };
-
-const splitLines = (text) => text.split(/\r?\n/).filter((line) => line !== '');
 
 const countsOf = (suppressions) =>
   Object.entries(suppressions).flatMap(([file, rules]) =>
