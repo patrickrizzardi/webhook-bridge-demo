@@ -4,6 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { listTrackedAndNewFiles } from './lib/git.mjs';
+import { failWith } from './lib/report.mjs';
 
 const TOOL_DIRECTORY = '.cache/bin';
 const RELEASES = 'https://github.com';
@@ -43,11 +44,6 @@ const HADOLINT_FAILED_MESSAGE = [
 ].join('\n');
 
 const platformKey = `${process.platform}-${process.arch}`;
-
-const failWith = (message, exitCode) => {
-  console.error(message);
-  return process.exit(exitCode);
-};
 
 const download = async (url, expectedSha256) => {
   const response = await fetch(url);

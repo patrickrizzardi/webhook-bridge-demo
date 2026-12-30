@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { finish } from './lib/report.mjs';
 
 const MIGRATIONS_FOLDER = 'server/database/migrations';
 const MIGRATION_EXTENSION = '.ts';
@@ -110,11 +111,4 @@ const listProblems = (rootDirectory) => {
   return problems;
 };
 
-const problems = listProblems(process.argv[2] ?? '.');
-for (const problem of problems) {
-  console.error(problem);
-}
-if (problems.length > 0) {
-  console.error(FAILED_MESSAGE);
-}
-process.exit(problems.length === 0 ? 0 : 1);
+finish(listProblems(process.argv[2] ?? '.'), FAILED_MESSAGE);

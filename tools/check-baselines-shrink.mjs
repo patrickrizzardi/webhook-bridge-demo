@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { git } from './lib/git.mjs';
+import { finish } from './lib/report.mjs';
 import { splitLines } from './lib/text.mjs';
 
 const SUPPRESSIONS_PATH = 'oxlint-suppressions.json';
@@ -270,5 +271,4 @@ checkMarkdownBaseline(
 );
 checkJscpdThreshold(readAtBase(mergeBase, JSCPD_PATH), readHead(JSCPD_PATH), problems);
 
-for (const problem of problems) console.error(problem);
-process.exit(problems.length === 0 ? 0 : 1);
+finish(problems);

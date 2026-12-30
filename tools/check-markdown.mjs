@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { listTrackedAndNewFiles } from './lib/git.mjs';
+import { finish } from './lib/report.mjs';
 import { splitLines } from './lib/text.mjs';
 
 const ALLOWED_FOLDERS = ['docs/', 'research/', 'marketing/', '.github/', '.claude/rules/'];
@@ -23,14 +24,14 @@ const baseline = readBaseline();
 const newStrays = strayFiles.filter((file) => !baseline.includes(file));
 const staleBaselineEntries = baseline.filter((file) => !strayFiles.includes(file));
 
-for (const file of newStrays) {
-  console.error(
-    `${file} is outside the markdown allowlist (Hub Notes Protocol). Put this in your report, on the card or in a hub note, unless the ask named this file. A doc that justifies skipping a fix is not a fix, and neither is adding it to ${BASELINE_PATH}.`,
-  );
-}
-for (const file of staleBaselineEntries) {
-  console.error(
-    `${file} is in ${BASELINE_PATH} but is no longer a stray markdown file (deleted, moved into the allowlist or ignored). Remove the entry from ${BASELINE_PATH}.`,
-  );
-}
-process.exit(newStrays.length + staleBaselineEntries.length === 0 ? 0 : 1);
+const problems = [
+  ...newStrays.map(
+    (file) =>
+      `${file} is outside the markdown allowlist (Hub Notes Protocol). Put this in your report, on the card or in a hub note, unless the ask named this file. A doc that justifies skipping a fix is not a fix, and neither is adding it to ${BASELINE_PATH}.`,
+  ),
+  ...staleBaselineEntries.map(
+    (file) =>
+      `${file} is in ${BASELINE_PATH} but is no longer a stray markdown file (deleted, moved into the allowlist or ignored). Remove the entry from ${BASELINE_PATH}.`,
+  ),
+];
+finish(problems);
