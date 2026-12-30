@@ -1,4 +1,5 @@
-const DIRECTIVE = /^\s*(?:oxlint|eslint)-disable(-next-line|-line)?(?:\s+([^]*))?$/;
+import { DISABLE_DIRECTIVE } from './directives.mjs';
+
 const GUARDED_RULE_PREFIXES = ['boundaries/', 'local/', 'guard/'];
 const MESSAGE =
   'Disabling a guarded rule (a blanket disable, or a boundaries/, local/ or guard/ rule) hides the problem it reports. Fix what the rule reports. If the rule itself is wrong, say so in your report.';
@@ -17,7 +18,7 @@ export default {
         return {
           Program() {
             for (const comment of context.sourceCode.getAllComments()) {
-              const match = DIRECTIVE.exec(comment.value);
+              const match = DISABLE_DIRECTIVE.exec(comment.value);
               if (match === null) continue;
               const ruleList = (match[2] ?? '').split('--')[0].trim();
               const ruleNames = ruleList === '' ? [] : ruleList.split(/\s*,\s*|\s+/);

@@ -151,8 +151,11 @@ export const postWebhook = async (
     body: request.body,
   });
 
-export const signedStripe = async (body: string): Promise<SignedRequest> =>
+const signedStripe = async (body: string): Promise<SignedRequest> =>
   signStripeFixture(body, TEST_STRIPE_SECRET);
 
 export const signedSquare = (body: string): SignedRequest =>
   signSquareFixture(body, TEST_SQUARE_KEY);
+
+export const postSignedStripe = async (app: Hono, body: string): Promise<Response> =>
+  postWebhook(app, '/webhooks/stripe', await signedStripe(body));

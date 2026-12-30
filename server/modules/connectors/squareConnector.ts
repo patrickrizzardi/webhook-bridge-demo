@@ -1,4 +1,4 @@
-import { fail, succeed } from '@shared/utils/result.ts';
+import { fail } from '@shared/utils/result.ts';
 import type { Result } from '@shared/utils/result.ts';
 import { formatMoney } from '@shared/utils/formatMoney.ts';
 import type { BridgeMessage } from '@shared/validation/bridgeMessage.ts';
@@ -10,7 +10,8 @@ import {
 import type { SquarePaymentCreated } from '@shared/validation/squareEvent.ts';
 
 import type { Connector, ConnectorFailure, ParsedEvent, WebhookRequest } from './connector.ts';
-import { parseJsonBody } from './parseJsonBody.ts';
+import { decodeProviderEvent } from './decodeProviderEvent.ts';
+import { requireHeader } from './requireHeader.ts';
 import { isValidSquareSignature, SQUARE_SIGNATURE_HEADER } from './squareSignature.ts';
 import type { SquareSigningKey } from './squareSignature.ts';
 
@@ -42,44 +43,23 @@ const handleSquareRequest = (
   settings: SquareConnectorSettings,
   { rawBody, headers }: WebhookRequest,
 ): Result<ParsedEvent, ConnectorFailure> => {
-  const signature = headers.get(SQUARE_SIGNATURE_HEADER);
-  if (signature === null) {
-    return fail({ status: 401, error: `missing ${SQUARE_SIGNATURE_HEADER} header` });
+  const signature = requireHeader(headers, SQUARE_SIGNATURE_HEADER);
+  if (!signature.ok) {
+    return fail(signature.error);
   }
-  if (!isValidSquareSignature(settings, rawBody, signature)) {
+  if (!isValidSquareSignature(settings, rawBody, signature.value)) {
     return fail({ status: 401, error: 'invalid Square signature' });
   }
-  const body = parseJsonBody(rawBody);
-  if (!body.ok) {
-    return fail(body.error);
-  }
-  const envelope = squareEventEnvelopeSchema.safeParse(body.value);
-  if (!envelope.success) {
-    return fail({ status: 400, error: `not a Square event: ${envelope.error.message}` });
-  }
-  if (envelope.data.type !== SQUARE_PAYMENT_CREATED) {
-    return succeed({
-      providerEventId: envelope.data.event_id,
-      eventType: envelope.data.type,
-      message: null,
-    });
-  }
-  const payment = squarePaymentCreatedSchema.safeParse(body.value);
-  if (!payment.success) {
-    return fail({
-      status: 400,
-      error: `invalid ${SQUARE_PAYMENT_CREATED} payload: ${payment.error.message}`,
-    });
-  }
-  const isReviewable = REVIEWABLE_PAYMENT_STATUSES.includes(
-    payment.data.data.object.payment.status,
-  );
-  return succeed({
-    providerEventId: payment.data.event_id,
-    eventType: payment.data.type,
-    message: isReviewable
-      ? toReviewRequest(payment.data, buildReviewLink(settings.googlePlaceId))
-      : null,
+  return decodeProviderEvent(rawBody, {
+    providerLabel: 'Square',
+    envelopeSchema: squareEventEnvelopeSchema,
+    handledType: SQUARE_PAYMENT_CREATED,
+    payloadSchema: squarePaymentCreatedSchema,
+    eventIdOf: (event) => event.event_id,
+    toMessage: (payment) =>
+      REVIEWABLE_PAYMENT_STATUSES.includes(payment.data.object.payment.status)
+        ? toReviewRequest(payment, buildReviewLink(settings.googlePlaceId))
+        : null,
   });
 };
 

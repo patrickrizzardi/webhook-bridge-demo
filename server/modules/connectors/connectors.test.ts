@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { squarePaymentBody } from '../../__testUtils__/harness.ts';
+
 import { buildReviewLink, createSquareConnector } from './index.ts';
 import { signSquareBody } from './squareSignature.ts';
 
@@ -10,20 +12,7 @@ const settings = {
 };
 
 test('Medium: a Square payment becomes a review request carrying the Google review link', async () => {
-  const rawBody = JSON.stringify({
-    type: 'payment.created',
-    event_id: 'evt_1',
-    created_at: '2026-12-23T10:15:00.000Z',
-    data: {
-      object: {
-        payment: {
-          id: 'pay_1',
-          status: 'COMPLETED',
-          amount_money: { amount: 1850, currency: 'USD' },
-        },
-      },
-    },
-  });
+  const rawBody = squarePaymentBody('evt_1');
   const headers = new Headers({
     'x-square-hmacsha256-signature': signSquareBody(settings, rawBody),
   });

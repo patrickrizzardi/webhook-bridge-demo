@@ -1,5 +1,7 @@
+import { DISABLE_DIRECTIVE } from './directives.mjs';
+
 const ALLOWED_LINE_AND_BLOCK = [
-  /^\s*(oxlint|eslint)-disable(-next-line|-line)?(\s|$)/,
+  DISABLE_DIRECTIVE,
   /^\s*(oxlint|eslint)-enable(\s|$)/,
   /^\s*prettier-ignore(\s|$)/,
   /^\s*cspell:/i,

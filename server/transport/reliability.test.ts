@@ -4,8 +4,7 @@ import { listEvents } from '../modules/events/index.ts';
 import {
   createControlledSink,
   createTestBridge,
-  postWebhook,
-  signedStripe,
+  postSignedStripe,
   stripeCheckoutBody,
   TEST_POLICY,
 } from '../__testUtils__/harness.ts';
@@ -32,11 +31,7 @@ test('High: a failing sink is dropped or hammered instead of retried with backof
   const flaky = createControlledSink('flaky', 2);
   const bridge = await createTestBridge([healthy.sink, flaky.sink]);
 
-  await postWebhook(
-    bridge.app,
-    '/webhooks/stripe',
-    await signedStripe(stripeCheckoutBody('evt_retry')),
-  );
+  await postSignedStripe(bridge.app, stripeCheckoutBody('evt_retry'));
   await bridge.worker.idle();
   expect(flaky.attempts()).toBe(1);
   expect((await firstEvent(bridge)).status).toBe('pending');
@@ -63,11 +58,7 @@ test('High: an event that exhausts its retries is lost instead of dead-lettered,
   flaky.setFailing(true);
   const bridge = await createTestBridge([healthy.sink, flaky.sink]);
 
-  await postWebhook(
-    bridge.app,
-    '/webhooks/stripe',
-    await signedStripe(stripeCheckoutBody('evt_dead')),
-  );
+  await postSignedStripe(bridge.app, stripeCheckoutBody('evt_dead'));
   await bridge.worker.idle();
   await runDueAfter(bridge, TEST_POLICY.baseDelayMs);
   await runDueAfter(bridge, TEST_POLICY.baseDelayMs * 2);
@@ -91,11 +82,7 @@ test('High: an event that exhausts its retries is lost instead of dead-lettered,
 test('Medium: Replay refuses an event that is not dead-lettered or does not exist', async () => {
   const recorder = createControlledSink('recorder', 0);
   const bridge = await createTestBridge([recorder.sink]);
-  await postWebhook(
-    bridge.app,
-    '/webhooks/stripe',
-    await signedStripe(stripeCheckoutBody('evt_fine')),
-  );
+  await postSignedStripe(bridge.app, stripeCheckoutBody('evt_fine'));
   await bridge.worker.idle();
   const { id } = await firstEvent(bridge);
 
